@@ -38,7 +38,7 @@
 .perk-chip { border-radius:999px;border:1px solid rgba(255,255,255,0.12);padding:0.3rem 0.8rem; }
 .panel-empty { padding:1.2rem 1.6rem;color:var(--text-weak); }
 .panel-note { padding:0.8rem 1.6rem 0;color:#ffb4b4; }
-.category-admin-panel { margin-top:1rem; }
+#editorView:not([hidden]) { display:flex;flex-direction:column;gap:1rem; }
 .category-form-actions { display:flex;align-items:flex-end; }
 .group-preview { display:flex;align-items:center;gap:0.8rem; }
 .group-preview img { width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,0.14); }

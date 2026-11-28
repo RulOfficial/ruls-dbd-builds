@@ -1,4 +1,4 @@
-import { collection, getDocs, getDoc, doc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { collection, getDocs, getDoc, doc, deleteDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { db, KILLER_PENDING, SURVIVOR_PENDING, SURVIVOR_GROUPS_PENDING, KILLER_BUILDS, SURVIVOR_BUILDS, SURVIVOR_GROUPS, escapeHtml } from "./firebase.js";
 import { requireAdmin } from "./admin.js";
 
@@ -478,6 +478,39 @@ function render() {
   if (items.length === 0) emptyMsg.textContent = "No results";
 }
 
+async function addSurvivorGroup(event) {
+  event.preventDefault();
+  const name = $("newGroupName").value.trim();
+  const portrait = $("newGroupPortrait").value.trim();
+  if (!name || /[\/#\[\]]/.test(name) || !/^https?:\/\//i.test(portrait)) {
+    showToast("Enter a valid category name and portrait URL", "error");
+    return;
+  }
+  const button = $("addGroupForm").querySelector('[type="submit"]');
+  button.disabled = true;
+  try {
+    const groupRef = doc(db, SURVIVOR_GROUPS, name);
+    if ((await getDoc(groupRef)).exists()) {
+      showToast("That survivor category already exists", "error");
+      return;
+    }
+    const data = { name, group: name, portrait };
+    await setDoc(groupRef, data);
+    const item = { id: name, ...data, _col: SURVIVOR_GROUPS, _type: "group", approvedAt: new Date() };
+    approved.unshift(item);
+    editGroups = [...new Set([...editGroups, name])].sort();
+    $("editGroup").innerHTML = editGroups.map((group) => `<option value="${escapeHtml(group)}">${escapeHtml(group)}</option>`).join("");
+    $("addGroupForm").reset();
+    render();
+    showToast("Survivor category added", "success");
+  } catch (e) {
+    console.error(e);
+    showToast("Error adding survivor category", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 document.querySelectorAll("[data-tab]").forEach((tab) => {
   tab.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach((t) => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
@@ -497,6 +530,7 @@ document.addEventListener("click", (event) => {
 });
 
 editForm.addEventListener("submit", saveEditor);
+$("addGroupForm").addEventListener("submit", addSurvivorGroup);
 $("editType").addEventListener("change", () => {
   const type = $("editType").value;
   editPerks = editCatalogs[type === "killer" ? "killer" : "survivor"];

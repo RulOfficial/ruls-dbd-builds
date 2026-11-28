@@ -61,6 +61,24 @@
             </div>
             <p id="emptyMsg" class="panel-empty" hidden></p>
           </section>
+          <section class="panel category-admin-panel">
+            <div class="panel-header">
+              <h2>Add survivor category</h2>
+            </div>
+            <form id="addGroupForm" class="panel-body grid-2">
+              <div class="field">
+                <label for="newGroupName">Category name</label>
+                <input id="newGroupName" required autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="newGroupPortrait">Portrait URL</label>
+                <input id="newGroupPortrait" type="url" required autocomplete="off">
+              </div>
+              <div class="category-form-actions">
+                <button class="btn-save" type="submit">Add category</button>
+              </div>
+            </form>
+          </section>
         </section>
       </div>
     </main>

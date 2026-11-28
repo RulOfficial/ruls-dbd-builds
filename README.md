@@ -19,6 +19,8 @@ Open the **Builder** to create a custom build:
 
 *Note: After you submit it, the build is **reviewed** before appearing on the website.*
 
+Administrators can add survivor categories and their portraits from the **Management** page.
+
 ### Learn
 
 Open any perk to **read** its description and learn more about its effects, bonuses,

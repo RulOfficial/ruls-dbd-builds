@@ -36,7 +36,12 @@ async function loadPerks() {
         const group = document.data();
         return group.group || group.name || document.id;
       }).filter(Boolean).sort();
-      $("groupSelect").innerHTML = groups.map(g => `<option value="${g}">${g}</option>`).join('');
+      $("groupSelect").replaceChildren(...groups.map((group) => {
+        const option = document.createElement("option");
+        option.value = group;
+        option.textContent = group;
+        return option;
+      }));
     } else {
       killers = [...new Set(perks.map(p => p.character).filter(Boolean))];
     }
@@ -47,42 +52,45 @@ async function loadPerks() {
 }
 
 function renderPerks() {
-  $("perkContainer").innerHTML = "";
-  for (let i = 0; i < 4; i++) {
-    const slot = Object.assign(document.createElement("div"), { className: "perk-slot" });
-    const img = Object.assign(document.createElement("img"), { className: "perk-image" });
-    const input = Object.assign(document.createElement("input"), { placeholder: `Perk ${i + 1}` });
-    const list = Object.assign(document.createElement("div"), { className: "autocomplete-list" });
-    const desc = Object.assign(document.createElement("div"), { className: "perk-desc" });
-    const box = Object.assign(document.createElement("div"), { className: "autocomplete" });
-    const header = Object.assign(document.createElement("div"), { className: "perk-header" });
-    input.oninput = input.onfocus = () => input.value && searchPerk(input, list, img, desc, slot);
-    box.append(input, list);
-    header.append(img, box);
-    slot.append(header, desc);
-    $("perkContainer").appendChild(slot);
+  for (const [containerId, prefix] of [["perkContainer", "Perk"], ["altPerkContainer", "Alternative perk"]]) {
+    const container = $(containerId);
+    container.replaceChildren();
+    for (let i = 0; i < 4; i++) {
+      const slot = Object.assign(document.createElement("div"), { className: "perk-slot" });
+      const img = Object.assign(document.createElement("img"), { className: "perk-image" });
+      const input = Object.assign(document.createElement("input"), { placeholder: `${prefix} ${i + 1}` });
+      const list = Object.assign(document.createElement("div"), { className: "autocomplete-list" });
+      const desc = Object.assign(document.createElement("div"), { className: "perk-desc" });
+      const box = Object.assign(document.createElement("div"), { className: "autocomplete" });
+      const header = Object.assign(document.createElement("div"), { className: "perk-header" });
+      input.oninput = input.onfocus = () => searchPerk(input, list, img, desc, slot);
+      box.append(input, list);
+      header.append(img, box);
+      slot.append(header, desc);
+      container.appendChild(slot);
+    }
   }
 }
 
 function searchPerk(input, list, img, desc, slot) {
   list.innerHTML = "";
-  if (!input.value) { list.classList.remove('active'); return; }
+  if (!input.value) { list.classList.remove("active"); return; }
   const matches = perks.filter(p => p.perkName.toLowerCase().includes(input.value.toLowerCase())).slice(0, 15);
-  if (!matches.length) { list.classList.remove('active'); return; }
+  if (!matches.length) { list.classList.remove("active"); return; }
   matches.forEach(p => {
     const item = Object.assign(document.createElement("div"), { className: "autocomplete-item", textContent: p.perkName });
     item.onclick = () => {
-      if ([...$$('#perkContainer input')].some(i => i.value === p.perkName)) { showToast("Perk already selected", "error"); return; }
+      if ([...$$("#perkContainer input, #altPerkContainer input")].some(i => i !== input && i.value === p.perkName)) { showToast("Perk already selected", "error"); return; }
       input.value = p.perkName;
-      img.src = p.perkImage;
+      img.src = p.perkImage || "";
       desc.innerHTML = decodeURIComponent(p.description || "");
-      slot.classList.add('selected');
-      list.classList.remove('active');
+      slot.classList.add("selected");
+      list.classList.remove("active");
       list.innerHTML = "";
     };
     list.appendChild(item);
   });
-  list.classList.add('active');
+  list.classList.add("active");
 }
 
 function searchAutocomplete(input, list, data) {
@@ -117,7 +125,7 @@ function buildPayload() {
   const json = {
     name: name.toLowerCase().includes("build") ? name : name + " Build",
     perks: perksSelected,
-    altperks: ["", "", "", ""],
+    altperks: [...$$('#altPerkContainer input')].map(i => i.value.trim()),
     author: author || "Anonymous"
   };
   if (type === "survivor") {

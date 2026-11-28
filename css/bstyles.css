@@ -4,6 +4,9 @@
 .shell-container { margin:0 auto;max-width:860px;display:flex;flex-direction:column;gap:1rem; }
 .page-hero h1 { margin:0;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:700; }
 .panel { border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.01) 0%,transparent 100%);overflow:hidden; }
+.builder-form-panel,.builder-perks-panel { overflow:visible;position:relative; }
+.builder-form-panel { z-index:2; }
+.builder-perks-panel { z-index:1; }
 .panel-header { padding:0.9rem 1.4rem 0; }
 .panel-header h2 { margin:0;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--text-weak);text-align:left; }
 .panel-body { display:grid;gap:0.9rem;padding:0.9rem 1.4rem 1.4rem; }
@@ -32,7 +35,7 @@ select option { background:#1a1a1a; }
 .perk-desc { color:var(--text-weak);font-size:0.8rem;line-height:1.6; }
 .autocomplete { flex:1;position:relative; }
 .autocomplete input { padding:0.6rem 0.8rem;font-size:0.92rem; }
-.autocomplete-list { position:absolute;top:calc(100%+4px);left:0;right:0;display:none;flex-direction:column;background:rgba(16,16,16,0.98);border:1px solid rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;z-index:20;max-height:180px;overflow-y:auto; }
+.autocomplete-list { position:absolute;top:calc(100% + 4px);left:0;right:0;display:none;flex-direction:column;background:rgba(16,16,16,0.98);border:1px solid rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;z-index:30;max-height:180px;overflow-y:auto; }
 .autocomplete-list.active { display:flex; }
 .autocomplete-item { padding:0.55rem 0.8rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.03); }
 .autocomplete-item:last-child { border-bottom:none; }
